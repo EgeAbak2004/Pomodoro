@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Pomodoro Technique</title>
+  <style>
+    * {
+      padding: 0;
+      margin: 0;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+
+<body
+  style="width: 100%; height: 100vh; width: 100%; height: 100vh; background-color: rgb(75, 156, 232); display: flex; justify-content: center; flex-direction: column;">
+  <div style="width: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+    <h1 style="color: rgb(255, 255, 255); font-size: 50pt;">Pomodoro Technique</h1>
+    <h1 id="molatext" style="font-size: 20pt; color: white;"></h1>
+
+  </div>
+  <div style="width: 100%; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+
+    <div>
+      <div style="width: 100%; display: flex; align-items: start; justify-content: center; flex-direction: column;">
+        <h1 style="width: 100%; color: white; margin-top: 0.5rem;">Settings</h1>
+
+      </div>
+      <div
+        style="width: 100%; display: flex; align-items: start; justify-content: center; flex-direction: column; margin-top: 0.5rem">
+        <h1 style="width: 100%; color: white;margin-top: 0.5rem">minutes of work</h1>
+        <input type="number" placeholder="" id="input2" value="40" style="margin-top: 0.5rem">
+
+      </div>
+      <div style="width: 100%; display: flex; align-items: start; justify-content: center; flex-direction: column;">
+        <h1 style="width: 100%; color: white; margin-top: 0.5rem">break minutes</h1>
+        <input type="number" placeholder="" id="input3" value="5" style="margin-top: 0.5rem">
+
+      </div>
+    </div>
+  </div>
+  </div>
+  <div style="width: 100%; margin-top: 1rem; display: flex; align-items: center; justify-content: center;">
+    <h1 style="color: white; font-size: 50pt;" id="text">00:00</h1>
+
+  </div>
+  <div style="width: 100%; display: flex;  justify-content: center; margin-top: 1rem; gap: 1rem;">
+    <button onclick="StartClick()" style="background-color: green; padding: 1rem; border: none; border-radius: 1rem;">
+      <h1 style="color: white;">start</h1>
+    </button>
+    <button onclick="StopClick()" style="background-color: red; padding: 1rem; border: none; border-radius: 1rem;">
+      <h1 style="color: white;">Stop</h1>
+    </button>
+    <button onclick="ResetClick()"
+      style="background-color: rgb(30, 0, 128); padding: 1rem; border: none; border-radius: 1rem;">
+      <h1 style="color: white;">Reset</h1>
+    </button>
+  </div>
+  <audio src="alarm-clock-90867.mp3" style="display: none;" id="alarm"></audio>
+  <script type="module" src="/src/renderer.js"></script>
+</body>
+
+<script>
+  const text = document.getElementById("text");
+  const alarım = document.getElementById("alarm");
+  const molatext = document.getElementById("molatext");
+  const input2 = document.getElementById("input2");
+  const input3 = document.getElementById("input3");
+  let dakika2 = input3.value * 60;
+  let dakika = input2.value * 60;
+  let daikasave;
+  let daikasave2;
+
+  let stop = false;
+  let seconds = 0;
+  let mola = false;
+
+  input2.addEventListener("input", (e) => {
+    dakika = 0;
+    dakika = e.target.value;
+    dakika = dakika * 60;
+    localStorage.setItem("dakika", e.target.value);
+  })
+  input3.addEventListener("input", (e) => {
+    dakika2 = 0;
+    dakika2 = e.target.value;
+    dakika2 = dakika2 * 60;
+    localStorage.setItem("dakika2", e.target.value);
+  })
+  if (localStorage.getItem("dakika") === undefined || null) {
+    input2.value = 40;
+  }
+  else {
+    input2.value = Number(localStorage.getItem("dakika"));
+  }
+
+  if (localStorage.getItem("dakika2") === undefined || null) {
+    input3.value = 5;
+  }
+  else {
+    input3.value = Number(localStorage.getItem("dakika2"));
+
+  }
+
+  if (input2.value <= 0) {
+    input2.value = 40;
+  }
+  if (input3.value <= 0) {
+    input3.value = 5;
+  }
+  const time = setInterval(() => {
+    if (stop)
+
+      return null
+    if (!mola) {
+
+      seconds++;
+      let mins = Math.floor(seconds / 60);
+      let secs = seconds % 60;
+      mins = mins < 10 ? "0" + mins : mins;
+      secs = secs < 10 ? "0" + secs : secs;
+      molatext.text = "";
+
+      text.textContent = mins + ":" + secs;
+      if (seconds == dakika) {
+        alarmCal();
+        showNotification(`Take a ${input2.value}-minute break and stay away from all technology devices.`)
+        seconds = 0;
+        mola = true;
+      }
+    }
+    else {
+      seconds++;
+      let mins = Math.floor(seconds / 60);
+      let secs = seconds % 60;
+      mins = mins < 10 ? "0" + mins : mins;
+      secs = secs < 10 ? "0" + secs : secs;
+      molatext.textContent = "brea"
+
+      text.textContent = mins + ":" + secs;
+      if (seconds == dakika2) {
+        alarmCal();
+        showNotification(`${input3.value} minutes of uninterrupted work`, "")
+        seconds = 0;
+        mola = false;
+      }
+    }
+  }, 1000)
+
+  function StopClick() {
+    stop = true;
+  }
+
+  function StartClick() {
+    stop = false;
+  }
+
+  function showNotification(title, body) {
+    new Notification(title, { body: body });
+  }
+
+  function alarmCal() {
+    alarım.volume = 1.0;
+    alarım.play();
+  }
+
+  function ResetClick() {
+    seconds = 0;
+    mola = false;
+    text.textContent = "00" + ":" + "00";
+    stop = true;
+  }
+</script>
+
+</html>
